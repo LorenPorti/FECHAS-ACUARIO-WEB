@@ -2,6 +2,35 @@
 const dataConfig = JSON.parse(localStorage.getItem("dataConfig"));
 const datosAcuario = JSON.parse(localStorage.getItem("datosAcuario"));
 
+//*****************************************************
+// Interpretar tareas de los formatos antiguo y nuevo
+function interpretarTarea(valor) {
+
+    // Formato antiguo: cadena de texto
+    if (typeof valor === "string") {
+        const realizada = valor.startsWith("§");
+
+        return {
+            texto: realizada ? valor.slice(1) : valor,
+            realizada: realizada
+        };
+    }
+
+    // Formato nuevo: objeto con Texto y Realizada
+    if (valor && typeof valor === "object") {
+        return {
+            texto: valor.Texto || "",
+            realizada: valor.Realizada === true
+        };
+    }
+
+    // Tarea vacía o inexistente
+    return {
+        texto: "",
+        realizada: false
+    };
+}
+
 // Insertar el título del acuario en la cabecera
 document.getElementById("tituloAcuario").textContent = dataConfig.nombreDelAcuario;
 
@@ -26,13 +55,13 @@ function llenarCuadrilla() {
             const celda = document.createElement("div");
             celda.classList.add("celda", "select-no");
 
-            let tarea = datosFila[tareaKey] || ""; // Obtener la tarea o usar una cadena vacía
-            if (tarea.startsWith("§")) {
-                tarea = tarea.slice(1); // Eliminar el carácter '§'
-                celda.textContent = `(√) ${tarea}`;
+            const tarea = interpretarTarea(datosFila[tareaKey]);
+
+            if (tarea.realizada) {
+                celda.textContent = `(√) ${tarea.texto}`;
                 celda.classList.add("task-completed");
             } else {
-                celda.textContent = tarea;
+                celda.textContent = tarea.texto;
             }
 
             fila.appendChild(celda);
@@ -127,6 +156,7 @@ function convertirFechaString(fechaString) {
         'jul.': 6,
         'ago.': 7,
         'sep.': 8,
+        'sept.': 8,
         'oct.': 9,
         'nov.': 10,
         'dic.': 11
@@ -475,12 +505,11 @@ function generarResumenTarea(numeroTarea) {
     modalTitulo.style.color = "white";
     document.getElementsByClassName("modal-header")[0].style.background = "#A28B55";
 
-    // Crear datosTarea dinámicamente a partir de datosAcuario
     const datosTarea = datosAcuario
-        .filter(dato => dato[`tarea${numeroTarea}`]) // Solo tareas válidas
+        .filter(dato => dato[`tarea${numeroTarea}`])
         .map(dato => ({
             Fecha: dato.Fecha,
-            actividad: dato[`tarea${numeroTarea}`]
+            actividad: interpretarTarea(dato[`tarea${numeroTarea}`])
         }));
 
     // Preparar el contenido con formato adecuado
@@ -496,7 +525,9 @@ function generarResumenTarea(numeroTarea) {
             // Normalizar el formato de semanas
             const semanas = index === 0 ? "Inicio".padEnd(8) : calcularDiferenciaSemanas(datosTarea[index - 1].Fecha, dato.Fecha).replace(" sem.", "sem.").padStart(8); // Quitar espacio en " sem." // Asegurar que el texto ocupe 8 caracteres
 
-            let actividad = dato.actividad.startsWith("§") ? `<span style="color: green; font-weight: bold; font-size: 15px;">${dato.actividad.slice(1)}</span>` : dato.actividad;
+            let actividad = dato.actividad.realizada
+                ? `<span style="color: green; font-weight: bold; font-size: 15px;">${dato.actividad.texto}</span>`
+                : dato.actividad.texto;
 
             contenido += `${fecha} | ${semanas} | ${actividad}\n`;
         });
