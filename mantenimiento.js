@@ -520,7 +520,7 @@ function generarResumenTarea(numeroTarea) {
     } else {
 
         datosTarea.forEach((dato, index) => {
-            const fecha = ajustaFecha(dato.Fecha).padEnd(8); // Fecha con espacio uniforme
+            const fecha = ajustaFecha(dato.Fecha).padEnd(13); // Fecha con espacio uniforme
 
             // Normalizar el formato de semanas
             const semanas = index === 0 ? "Inicio".padEnd(8) : calcularDiferenciaSemanas(datosTarea[index - 1].Fecha, dato.Fecha).replace(" sem.", "sem.").padStart(8); // Quitar espacio en " sem." // Asegurar que el texto ocupe 8 caracteres
