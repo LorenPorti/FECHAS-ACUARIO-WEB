@@ -303,7 +303,7 @@ function seleccionarFila(fila, filas) {
     // document.getElementById("proximaOperacion").innerHTML = mensajeGeneral;
 }
 
-document.getElementById("ir-a-fecha").addEventListener("click", function(event) {
+document.getElementById("ir-a-fecha").addEventListener("click", function (event) {
 
     event.preventDefault();
 
@@ -398,7 +398,7 @@ document.getElementById("ir-a-fecha").addEventListener("click", function(event) 
     }, 0);
 });
 
-document.getElementById("ir-fecha-inicial").addEventListener("click", function(event) {
+document.getElementById("ir-fecha-inicial").addEventListener("click", function (event) {
 
     event.preventDefault();
 
@@ -418,7 +418,7 @@ document.getElementById("ir-fecha-inicial").addEventListener("click", function(e
     rowIndex.scrollIntoView({ behavior: "instant", block: "center" }); // Asegura visibilidad
 });
 
-document.getElementById("ir-fecha-final").addEventListener("click", function(event) {
+document.getElementById("ir-fecha-final").addEventListener("click", function (event) {
 
     event.preventDefault();
 
@@ -438,7 +438,7 @@ document.getElementById("ir-fecha-final").addEventListener("click", function(eve
     rowIndex.scrollIntoView({ behavior: "instant", block: "center" }); // Asegura visibilidad
 });
 
-document.getElementById("ir-fecha-seleccionada").addEventListener("click", function(event) {
+document.getElementById("ir-fecha-seleccionada").addEventListener("click", function (event) {
     event.preventDefault(); // Evita el comportamiento predeterminado del enlace
 
     const filas = document.querySelectorAll(".tabla-cuerpo .fila");
@@ -579,8 +579,14 @@ function generarResumenTarea(numeroTarea) {
 }
 
 //conviert 3 ago. 2024 a 3ago2024
-function ajustaFecha(fecha) {
+/* function ajustaFecha(fecha) {
     // fecha = fecha.trim().replace(" ", "").replace(". ", "");
+    if (fecha.length < 12) fecha = " " + fecha;
+    return fecha;
+} */
+
+function ajustaFecha(fecha) {
+    fecha = fecha.replace("sept.", "sep.");
     if (fecha.length < 12) fecha = " " + fecha;
     return fecha;
 }
